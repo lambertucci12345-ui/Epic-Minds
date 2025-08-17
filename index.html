@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Buzón Virtual Anónimo</title>
+  <meta name="description" content="Buzón virtual anónimo para enviar dudas de educación sexual sin pedir nombre ni correo." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>💌</text></svg>">
+  <style>
+    :root{
+      --pink:#ff4d6d;
+      --bg1:#ffe6ec;
+      --bg2:#e0f7fa;
+      --text:#2b2b2b;
+      --card:#ffffff;
+      --shadow:0 12px 30px rgba(0,0,0,.18);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+      text-align:center;
+      color:var(--text);
+    }
+    .wrap{
+      width:min(700px, 92vw);
+      background:var(--card);
+      padding:40px 28px;
+      border-radius:20px;
+      box-shadow:var(--shadow);
+      position:relative;
+    }
+    h1{
+      margin:0 0 8px;
+      font-size:clamp(1.5rem, 2.2vw + 1rem, 2.2rem);
+      color:var(--pink);
+    }
+    p{font-size:1.05rem; margin:0 0 8px}
+
+    /* Sobre (convertido en enlace para evitar bloqueadores de pop‑ups) */
+    .envelope{
+      --w:min(350px, 78vw);
+      width:var(--w);
+      height:calc(var(--w)*0.68);
+      background:var(--card);
+      border-radius:14px;
+      position:relative;
+      box-shadow:0 10px 25px rgba(0,0,0,.2);
+      margin:26px auto;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      text-decoration:none;
+      outline-offset:4px;
+      transition:transform .18s ease, box-shadow .18s ease;
+    }
+    .envelope:hover{transform:scale(1.05)}
+    .envelope:active{transform:scale(0.99)}
+    .envelope::before{
+      content:"";
+      position:absolute; inset:auto 0 0 0; top:0;
+      width:0; height:0; margin:auto;
+      border-left: calc(var(--w)/2) solid transparent;
+      border-right: calc(var(--w)/2) solid transparent;
+      border-bottom: calc(var(--w)/2) solid var(--pink);
+      border-top-left-radius:14px; border-top-right-radius:14px;
+      pointer-events:none;
+    }
+    .label{
+      position:absolute; inset:0; display:grid; place-items:center;
+      font-weight:700; color:#ffffff; font-size:clamp(18px, 1.8vw + 10px, 22px);
+      text-shadow:0 2px 6px rgba(0,0,0,.5);
+      pointer-events:none;
+    }
+
+    /* Decoraciones flotantes */
+    .decor{ position:absolute; font-size:1.8rem; animation: float 4s ease-in-out infinite; }
+    .decor.d1{top:-20px;left:-20px;animation-delay:0s}
+    .decor.d2{top:-20px;right:-20px;animation-delay:.8s}
+    .decor.d3{bottom:-20px;left:-20px;animation-delay:1.6s}
+    .decor.d4{bottom:-20px;right:-20px;animation-delay:2.4s}
+    @keyframes float{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+
+    /* Accesibilidad: respetar preferencias de movimiento */
+    @media (prefers-reduced-motion: reduce){
+      .decor{animation:none}
+      .envelope{transition:none}
+    }
+
+    /* Link secundario */
+    .link{ color:var(--pink); font-weight:600 }
+    .link:focus-visible{ outline: 3px solid var(--pink) }
+
+    footer{margin-top:16px; font-size:.9rem; opacity:.8}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="decor d1" aria-hidden="true">💖</div>
+    <div class="decor d2" aria-hidden="true">🌸</div>
+    <div class="decor d3" aria-hidden="true">✨</div>
+    <div class="decor d4" aria-hidden="true">💌</div>
+
+    <h1>Buzón virtual anónimo</h1>
+    <p>Toca el sobre para escribir tu duda de educación sexual.<br> No pedimos tu nombre ni correo 💕</p>
+
+    <!-- Usamos <a> en vez de onClick+window.open para evitar bloqueos de pop‑ups -->
+    <a id="envelopeLink" class="envelope" href="#" rel="noopener noreferrer" aria-label="Abrir formulario anónimo">
+      <span class="label">Toca para escribir ✍️</span>
+    </a>
+
+    <p>Si no se abre, <a id="fallback" class="link" href="#" target="_blank" rel="noopener noreferrer">abre el formulario aquí</a>.</p>
+
+    <footer>
+      <small>Consejo: guarda este enlace y compártelo para que otrxs también puedan preguntar.</small>
+    </footer>
+  </div>
+
+  <script>
+    // 👉 Pega aquí tu link de Google Forms (debe ser público)
+    const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeJdA002oNhVf9SQpuTI45RUbuafLmz9ImhODMnXl1YCaEVVw/viewform?usp=header";
+
+    const envelopeLink = document.getElementById('envelopeLink');
+    const fallback = document.getElementById('fallback');
+
+    // Apuntar ambos enlaces al formulario
+    envelopeLink.href = FORM_URL;
+    fallback.href = FORM_URL;
+
+    // Si prefieres abrir en la misma pestaña (evita pop‑up blockers por completo):
+    // envelopeLink.removeAttribute('target');
+    // fallback.removeAttribute('target');
+  </script>
+
+  <noscript>
+    Necesitas JavaScript para la animación, pero puedes abrir el formulario aquí:
+    <a href="https://docs.google.com/forms" rel="noopener noreferrer" target="_blank">Abrir formulario</a>.
+  </noscript>
+</body>
+</html>
